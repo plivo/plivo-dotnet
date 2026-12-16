@@ -32,6 +32,12 @@ namespace Plivo.Resource.Brand
         [JsonProperty("registration_status")]
         public string RegistrationStatus { get; set; }
 
+        [JsonProperty("authplus_status")]
+        public string AuthplusStatus { get; set; }
+
+        [JsonProperty("business_contact_email")]
+        public string BusinessContactEmail { get; set; }
+
         [JsonProperty("vertical")]
         public string Vertical { get; set; }
 
@@ -134,6 +140,24 @@ namespace Plivo.Resource.Brand
     }
 
     [JsonObject(MemberSerialization.OptIn)]
+    public class BrandAuthplusResponse: Resource
+    {
+        [JsonProperty("api_id")]
+        public new string ApiId { get; set; }
+
+        [JsonProperty("message")]
+        public string Message { get; set; }
+
+        [JsonProperty("authplus_status", NullValueHandling = NullValueHandling.Ignore)]
+        public string AuthplusStatus { get; set; }
+
+        public override string ToString()
+        {
+            return JsonConvert.SerializeObject(this, Formatting.Indented);
+        }
+    }
+
+    [JsonObject(MemberSerialization.OptIn)]
     public class ListBrands: Resource
     {
        [JsonProperty("brand_id")]
@@ -159,6 +183,12 @@ namespace Plivo.Resource.Brand
 
         [JsonProperty("registration_status")]
         public string RegistrationStatus { get; set; }
+
+        [JsonProperty("authplus_status")]
+        public string AuthplusStatus { get; set; }
+
+        [JsonProperty("business_contact_email")]
+        public string BusinessContactEmail { get; set; }
 
         [JsonProperty("vertical")]
         public string Vertical { get; set; }

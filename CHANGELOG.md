@@ -1,4 +1,10 @@
 # Change Log
+## [5.54.0](https://github.com/plivo/plivo-dotnet/tree/v5.54.0) (2026-12-16)
+**Feature - Auth+ for 10DLC brands**
+- Added `Brand.TriggerAuthplus(brandID, business_contact_email: null)` to start Auth+ for a brand, and `Brand.ResendAuthplus(brandID)` to resend the PIN email, each with an `Async` version
+- `Brand.Get` and `Brand.List` responses now include `AuthplusStatus` and `BusinessContactEmail`
+- Added optional `authplus_status` filter to `Brand.List` and `Brand.ListAsync`
+
 ## [5.53.0](https://github.com/plivo/plivo-dotnet/tree/v5.53.0) (2026-08-19)
 **Feature - Caller Reputation profile-first API**
 - Added optional `enable_caller_reputation`, `caller_reputation_carriers`, `url` and `method` parameters to `Profile.Update` and `Profile.UpdateAsync`, serialized to the matching wire keys
