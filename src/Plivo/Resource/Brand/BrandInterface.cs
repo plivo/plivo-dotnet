@@ -55,7 +55,8 @@ namespace Plivo.Resource.Brand
         /// <returns>The list.</returns>
         /// <param name="type">type.</param>
         /// <param name="status">status.</param>
-        public BrandListResponse<ListBrands> List(uint? limit = null, uint? offset = null)
+        /// <param name="authplus_status">Auth+ statuses to filter by, comma separated, e.g. "REQUIRED,FAILED".</param>
+        public BrandListResponse<ListBrands> List(uint? limit = null, uint? offset = null, string authplus_status = null)
         {
             var mandatoryParams = new List<string> {""};
             var data = CreateData(
@@ -63,7 +64,8 @@ namespace Plivo.Resource.Brand
                 new
                 {
                     limit,
-                    offset
+                    offset,
+                    authplus_status
                 });
 
 			return ExecuteWithExceptionUnwrap(() =>
@@ -84,7 +86,8 @@ namespace Plivo.Resource.Brand
         /// <returns>The list.</returns>
         /// <param name="type">type.</param>
         /// <param name="status">status.</param>
-        public async Task<BrandListResponse<ListBrands>> ListAsync(uint? limit = null, uint? offset = null)
+        /// <param name="authplus_status">Auth+ statuses to filter by, comma separated, e.g. "REQUIRED,FAILED".</param>
+        public async Task<BrandListResponse<ListBrands>> ListAsync(uint? limit = null, uint? offset = null, string authplus_status = null)
         {
             var mandatoryParams = new List<string> {""};
             var data = CreateData(
@@ -92,7 +95,8 @@ namespace Plivo.Resource.Brand
                 new
                 {
                     limit,
-                    offset
+                    offset,
+                    authplus_status
                 });
 
             var resources = await ListResources<BrandListResponse<ListBrands>>("10dlc/Brand", data);
@@ -187,6 +191,82 @@ namespace Plivo.Resource.Brand
         {
             var response = await GetResource<GetBrandUsecases>("10dlc/Brand/"+brandID+"/usecases");
             return response;
+        }
+        #endregion
+        #region Authplus
+        /// <summary>
+        /// Start Auth+ for a brand: the business contact email gets a PIN to verify.
+        /// Charged when accepted. If the call times out or returns a 500, check AuthplusStatus
+        /// with Get before calling again: Auth+ may have started.
+        /// </summary>
+        /// <returns>The Auth+ status.</returns>
+        /// <param name="brandID">brandID.</param>
+        /// <param name="business_contact_email">Left out, the email on the brand's profile is used.</param>
+        public BrandAuthplusResponse TriggerAuthplus(string brandID, string business_contact_email = null)
+        {
+            var mandatoryParams = new List<string> {""};
+            var data = CreateData(
+                mandatoryParams,
+                new
+                {
+                    business_contact_email
+                });
+
+            return ExecuteWithExceptionUnwrap(() =>
+            {
+                var result = Task.Run(async () => await Client.Update<BrandAuthplusResponse>(Uri + "10dlc/Brand/" + brandID + "/authplus/", data).ConfigureAwait(false)).Result;
+                result.Object.StatusCode = result.StatusCode;
+                return result.Object;
+            });
+        }
+        /// <summary>
+        /// Asynchronously start Auth+ for a brand: the business contact email gets a PIN to verify.
+        /// Charged when accepted. If the call times out or returns a 500, check AuthplusStatus
+        /// with Get before calling again: Auth+ may have started.
+        /// </summary>
+        /// <returns>The Auth+ status.</returns>
+        /// <param name="brandID">brandID.</param>
+        /// <param name="business_contact_email">Left out, the email on the brand's profile is used.</param>
+        public async Task<BrandAuthplusResponse> TriggerAuthplusAsync(string brandID, string business_contact_email = null)
+        {
+            var mandatoryParams = new List<string> {""};
+            var data = CreateData(
+                mandatoryParams,
+                new
+                {
+                    business_contact_email
+                });
+
+            var result = await Client.Update<BrandAuthplusResponse>(Uri + "10dlc/Brand/" + brandID + "/authplus/", data);
+            result.Object.StatusCode = result.StatusCode;
+            return result.Object;
+        }
+        /// <summary>
+        /// Resend the Auth+ PIN email while Auth+ is in progress. The previous PIN stops working.
+        /// Free, and allowed an hour after the last PIN email.
+        /// </summary>
+        /// <returns>The message.</returns>
+        /// <param name="brandID">brandID.</param>
+        public BrandAuthplusResponse ResendAuthplus(string brandID)
+        {
+            return ExecuteWithExceptionUnwrap(() =>
+            {
+                var result = Task.Run(async () => await Client.Update<BrandAuthplusResponse>(Uri + "10dlc/Brand/" + brandID + "/authplus/resend/").ConfigureAwait(false)).Result;
+                result.Object.StatusCode = result.StatusCode;
+                return result.Object;
+            });
+        }
+        /// <summary>
+        /// Asynchronously resend the Auth+ PIN email while Auth+ is in progress. The previous PIN stops working.
+        /// Free, and allowed an hour after the last PIN email.
+        /// </summary>
+        /// <returns>The message.</returns>
+        /// <param name="brandID">brandID.</param>
+        public async Task<BrandAuthplusResponse> ResendAuthplusAsync(string brandID)
+        {
+            var result = await Client.Update<BrandAuthplusResponse>(Uri + "10dlc/Brand/" + brandID + "/authplus/resend/");
+            result.Object.StatusCode = result.StatusCode;
+            return result.Object;
         }
         #endregion
         #region Delete
